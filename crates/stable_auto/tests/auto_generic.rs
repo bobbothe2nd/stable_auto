@@ -40,7 +40,7 @@ struct PhantomMarked<'a, T: Clone = u8, const N: usize = 32>
 where
     T: Send,
 {
-    _marker: PhantomData<&'a (T, [T; N])>,
+    pub _marker: PhantomData<&'a (T, [T; N])>,
 }
 
 #[derive(Debug, Auto, Clone, Copy)]
@@ -49,7 +49,7 @@ struct ImplAuto3<'a, T: Clone = usize>
 where
     T: Send,
 {
-    _a: &'a PhantomMarked<'a>,
+    pub(crate) _a: &'a PhantomMarked<'a>,
     #[cfg(any())]
     _b: [u16; 3],
     _c: T,

@@ -23,12 +23,12 @@ struct PhantomNotMarked;
 enum PhantomMarked {}
 
 #[derive(Auto)]
-struct ImplAuto1(u32);
+struct ImplAuto1(pub u32);
 
 #[derive(Auto)]
 struct ImplAuto2 {
     _a: u32,
-    _b: usize,
+    pub(self) _b: usize,
 }
 
 #[derive(Auto)]

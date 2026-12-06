@@ -27,6 +27,8 @@ pub enum Union {}
 pub struct Repr<T>(T);
 
 /// Marker type to note that a type is a union, not a struct or enum.
+///
+/// Also useful for validating padding because this is a packed `struct`.
 #[repr(packed(1))]
 pub struct Combined<A, B>(A, B);
 

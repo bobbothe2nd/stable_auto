@@ -2,11 +2,15 @@ use proc_macro::{Delimiter, Group, Spacing, Span, TokenStream, TokenTree};
 
 use crate::{ident, punct, stable_auto_path};
 
-pub fn extract_tuple_fields(fields: TokenStream) -> Result<Vec<TokenStream>, TokenStream> {
+pub fn extract_tuple_fields(
+    fields: TokenStream,
+) -> Result<Vec<TokenStream>, TokenStream> {
     let mut tokens = fields.into_iter().peekable();
     let mut types = Vec::new();
 
     while tokens.peek().is_some() {
+        skip_visibility(&mut tokens);
+
         let ty = extract_field_type(&mut tokens)?;
         types.push(ty);
 
@@ -23,14 +27,21 @@ pub fn extract_tuple_fields(fields: TokenStream) -> Result<Vec<TokenStream>, Tok
     Ok(types)
 }
 
-pub fn extract_named_fields(fields: TokenStream) -> Result<Vec<TokenStream>, TokenStream> {
+pub fn extract_named_fields(
+    fields: TokenStream,
+) -> Result<Vec<TokenStream>, TokenStream> {
     let mut tokens = fields.into_iter().peekable();
     let mut types = Vec::new();
 
     while tokens.peek().is_some() {
+        skip_visibility(&mut tokens);
+
         loop {
             let Some(token) = tokens.next() else {
-                return Err(error!(Span::call_site(), "expected `:` after field"));
+                return Err(error!(
+                    Span::call_site(),
+                    "expected `:` after field"
+                ));
             };
 
             if let TokenTree::Punct(punct) = &token {
@@ -53,6 +64,26 @@ pub fn extract_named_fields(fields: TokenStream) -> Result<Vec<TokenStream>, Tok
     }
 
     Ok(types)
+}
+
+pub fn skip_visibility<I>(tokens: &mut std::iter::Peekable<I>)
+where
+    I: Iterator<Item = TokenTree>,
+{
+    if matches!(
+        tokens.peek(),
+        Some(TokenTree::Ident(ident)) if ident.to_string() == "pub"
+    ) {
+        tokens.next();
+
+        if matches!(
+            tokens.peek(),
+            Some(TokenTree::Group(group))
+                if group.delimiter() == Delimiter::Parenthesis
+        ) {
+            tokens.next();
+        }
+    }
 }
 
 pub fn extract_field_type<I>(
