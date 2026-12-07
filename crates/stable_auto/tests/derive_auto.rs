@@ -1,4 +1,4 @@
-use std::mem::Discriminant;
+use core::mem::Discriminant;
 
 use stable_auto::{auto_leaf, auto_opaque, auto_trait, Auto, Union};
 
@@ -18,6 +18,14 @@ auto_leaf! {
 
 #[auto_opaque]
 struct PhantomNotMarked;
+
+mod private {
+    #[stable_auto::auto_opaque]
+    pub struct Tuple1Opaque(pub u8);
+
+    #[derive(stable_auto::Auto)]
+    pub struct Tuple1Derive(pub u8);
+}
 
 #[derive(Auto)]
 enum PhantomMarked {}
@@ -77,5 +85,7 @@ fn auto_leaf() {
     if_auto::<ParseFn>();
 
     let _ = PhantomNotMarked;
+    let _ = private::Tuple1Opaque(0).0;
+    let _ = private::Tuple1Derive(0).0;
     let _ = ImplAuto1(0).0;
 }
